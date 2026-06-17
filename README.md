@@ -1,74 +1,182 @@
-# TeleRisk AI - Telecom Customer Churn Analytics Dashboard
+# 📡 TeleRisk AI — Telecom Customer Churn Analytics
 
-An interactive, high-fidelity customer churn dashboard designed for telecom executives, data analysts, and support managers. Built as a single-page React application powered by Vite, this project integrates dynamic business intelligence analytics, individual customer profiles, an explainable machine learning model sandbox, and batch CSV predictions.
+> An enterprise-grade, single-page React dashboard for telecom companies to predict, analyze, and act on customer churn risk using an explainable logistic regression ML model.
 
----
-
-## 🌟 Key Features
-
-1. **Executive Dashboard Analytics**
-   - High-level KPIs tracking: Total Active Subscribers, Average Churn Rate, High Risk Count, and Revenue-weighted Monthly Impact At Risk ($\sum \text{Charges} \times \text{Churn Probability}$).
-   - **Risk Tier Distribution**: Grouping customers into Low (0-34%), Medium (35-69%), and High (70-100%) risk buckets.
-   - **Model Driver Explainability**: Horizontal bar chart visualizing the mathematical log-odds impact of coefficients in the Logistic Regression model.
-   - **Contract Term & Service Breakdown**: Highlighting risk patterns across contract categories and product choices (Fiber Optic vs DSL vs Voice only).
-
-2. **Fuzzy Search Customer Directory**
-   - Filter subscribers instantly by typing name or ID.
-   - Categorize columns by risk tier, contract type, and internet plan.
-   - Click a subscriber row to trigger a visual slide-over detailed panel.
-
-3. **Slide-Over Health Card**
-   - Circular SVG gauge animating churn risk percentage.
-   - Explainable AI section outlining the top positive and negative churn drivers for that specific account.
-   - Checklist showing subscribed services.
-   - **Generative Call Playbook**: Dynamic script drafts designed to guide customer support reps during retention calls, adjusting loyalty discount offers and features based on their actual bill and tenure.
-
-4. **What-If Churn Simulator**
-   - Sandbox controls enabling users to adjust tenure, monthly charges, contract lengths, payment setups, and protection features.
-   - Watch the churn risk change **instantly** to evaluate how service modifications or contract lock-ins protect billing retention.
-
-5. **Batch CSV Predictor**
-   - Drag-and-drop file uploader to load bulk subscriber sheets.
-   - Executes batch ML predictions, builds a clean UI evaluation log, and exports results as a new annotated `.csv` sheet.
+![Tech Stack](https://img.shields.io/badge/React-18-61DAFB?style=flat&logo=react)
+![Vite](https://img.shields.io/badge/Vite-5-646CFF?style=flat&logo=vite)
+![Chart.js](https://img.shields.io/badge/Chart.js-4-FF6384?style=flat&logo=chartdotjs)
+![License](https://img.shields.io/badge/License-MIT-green?style=flat)
 
 ---
 
-## 📐 Churn Mathematical Model
+## 🌟 Features
 
-The app implements a real-world mathematical prediction engine modeled off empirical logistic regression coefficients from standard telecom datasets. The probability of churn $P(y=1)$ is computed as:
+### 1. 📊 Executive Analytics Dashboard
+- **4 Live KPI cards** — Active Accounts, Average Churn Rate, High Risk Subscribers, Monthly Revenue At Risk
+- **Risk Tier Distribution** chart — Low / Medium / High customer breakdown
+- **Model Driver Explainability** — Horizontal bar chart showing log-odds impact of each ML coefficient
+- **Contract & Service Breakdown** — Risk patterns across contract types and internet plans
 
-$$z = -0.9 - 0.038(\text{Tenure}) + 1.25(\text{Month-to-month}) - 1.65(\text{Two-year}) + 0.75(\text{Fiber Optic}) - 0.35(\text{Security}) - 0.45(\text{Tech Support}) + \dots$$
+### 2. 🔍 Customer Directory
+- Fuzzy search by name or customer ID
+- Filter by **risk tier**, **contract type**, and **internet service**
+- Click any row to open the detailed **slide-over health card**
 
-$$P(\text{Churn}) = \frac{1}{1 + e^{-z}}$$
+### 3. 🪟 Customer Health Slide-Over
+- **Circular SVG gauge** animating the churn probability percentage
+- **Explainable AI section** — top risk & protective factors for that specific account
+- Active services checklist
+- **AI Retention Call Playbook** — dynamically generated agent scripts with tailored discount offers based on tenure and billing
+
+### 4. 🧪 What-If Churn Simulator
+- Adjust tenure, monthly charges, contract type, payment method, and add-on services via sliders and toggles
+- Churn risk updates **in real-time** — great for testing retention strategies before deployment
+
+### 5. 📂 Batch CSV Predictor
+- **Drag-and-drop** file uploader for bulk subscriber CSV files
+- Runs ML predictions **off the main thread** via a Web Worker (no UI freezing)
+- Live progress bar during processing
+- Export annotated results as a new `.csv` file
 
 ---
 
-## 🛠️ Installation & Run Commands
+## 🤖 Churn Prediction Model
 
-Ensure you have Node.js (v18+) installed.
+The app uses a logistic regression model calibrated on the industry-standard Telco Customer Churn dataset.
 
-### 1. Install Dependencies
-Navigate to the directory and install node packages:
-```bash
-npm install
+**Logit function:**
+
+```
+z = -0.9
+  - 0.038 × Tenure
+  + 1.25  × (Month-to-month contract)
+  - 1.65  × (Two-year contract)
+  + 0.75  × (Fiber Optic internet)
+  - 0.35  × (Online Security add-on)
+  - 0.45  × (Tech Support add-on)
+  + 0.40  × (Electronic check payment)
+  + 0.008 × Monthly Charges
+  + ...
 ```
 
-### 2. Run Local Development Server
-Start the Vite developer pipeline:
+**Churn probability:**
+```
+P(Churn) = 1 / (1 + e^(-z))
+```
+
+| Probability Range | Risk Tier |
+|---|---|
+| 0% – 34% | 🟢 Low |
+| 35% – 69% | 🟡 Medium |
+| 70% – 100% | 🔴 High |
+
+---
+
+## 🗂️ Project Structure
+
+```
+telecom-churn-analytics/
+├── public/
+│   └── sample-customers.csv      # Template CSV for batch uploads
+├── src/
+│   ├── components/
+│   │   ├── DashboardView.jsx     # Analytics charts & KPI section
+│   │   ├── DirectoryView.jsx     # Searchable customer table
+│   │   ├── CustomerModal.jsx     # Slide-over health card panel
+│   │   ├── SimulatorView.jsx     # What-If sandbox simulator
+│   │   └── BatchView.jsx         # CSV upload & batch predictor
+│   ├── data/
+│   │   └── mockDatabase.js       # 105-customer generated dataset
+│   ├── models/
+│   │   └── churnModel.js         # Logistic regression prediction engine
+│   ├── workers/
+│   │   └── batchWorker.js        # Web Worker for off-thread CSV processing
+│   ├── App.jsx                   # Root layout, routing, global KPIs
+│   ├── main.jsx                  # React entry point
+│   └── index.css                 # Full design system & component styles
+├── index.html
+├── vite.config.js
+└── package.json
+```
+
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+- **Node.js** v18 or higher
+- **npm** v9 or higher
+
+### Installation
+
 ```bash
+# 1. Clone the repository
+git clone https://github.com/Racchii/Telecom-Customer-Churn.git
+cd Telecom-Customer-Churn
+
+# 2. Install dependencies
+npm install
+
+# 3. Start the development server
 npm run dev
 ```
-The server will boot and open the app in your default browser at `http://localhost:3000`.
 
-### 3. Build for Production Submission
-Compile and bundle minified production assets:
+The app will be available at **http://localhost:5173**
+
+### Other Commands
+
 ```bash
+# Build for production
 npm run build
-```
-Vite will compile files and output them inside the `/dist` directory. This folder is standalone and ready to be zipped/submitted or deployed directly to static web hosts (Netlify, Vercel, AWS S3).
 
-### 4. Preview Production Build
-Preview the compiled build locally:
-```bash
+# Preview the production build locally
 npm run preview
 ```
+
+---
+
+## 📋 Batch Upload CSV Format
+
+Download the template from the app or use the following column structure:
+
+| Column | Example |
+|---|---|
+| `customerId` | 5621-TRQWB |
+| `name` | Sarah Jenkins |
+| `gender` | Female |
+| `tenure` | 12 |
+| `contract` | Month-to-month |
+| `internetService` | Fiber optic |
+| `phoneService` | Yes |
+| `multipleLines` | No |
+| `onlineSecurity` | No |
+| `onlineBackup` | Yes |
+| `deviceProtection` | No |
+| `techSupport` | No |
+| `streamingTV` | Yes |
+| `streamingMovies` | No |
+| `paperlessBilling` | Yes |
+| `paymentMethod` | Electronic check |
+| `monthlyCharges` | 75.50 |
+
+---
+
+## 🛠️ Tech Stack
+
+| Technology | Purpose |
+|---|---|
+| **React 18** | UI components & state management |
+| **Vite 5** | Build tool & dev server |
+| **Chart.js 4** | Analytics charts & visualizations |
+| **Web Workers** | Off-thread CSV processing (no UI freeze) |
+| **Vanilla CSS** | Custom design system with dark/light themes |
+
+---
+
+## 📄 License
+
+This project is licensed under the **MIT License**.
+
+---
+
+<p align="center">Built with ❤️ by <a href="https://github.com/Racchii">Racchii</a></p>
