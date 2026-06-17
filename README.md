@@ -1,3 +1,6 @@
+Intern ID- CITS2218
+
+
 # 📡 TeleRisk AI — Telecom Customer Churn Analytics
 
 > An enterprise-grade, single-page React dashboard for telecom companies to predict, analyze, and act on customer churn risk using an explainable logistic regression ML model.
